@@ -23,11 +23,22 @@ export default async function handler(
     return res.status(404).json({ error: "Project not found" });
   }
 
-  // If not already a member, add them
+  // If not already in membership, push as editor
+  const alreadyInMembership = project.membership.some(
+    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+    // @ts-ignore
+    (m) => m.userSub === userSub,
+  );
+  if (!alreadyInMembership) {
+    project.membership.push({ userSub, role: "editor" });
+  }
+
+  // If not already in the old members array, push it
   if (!project.members.includes(userSub)) {
     project.members.push(userSub);
-    await project.save();
   }
+
+  await project.save();
 
   return res.json({ success: true });
 }
